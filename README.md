@@ -1,38 +1,21 @@
-# Papan Aspirasi OSIS
+# Papan Aspirasi OSIS — SMKN 1 PUGAAN
+Website GitHub Pages dengan database Supabase.
 
-Website papan aspirasi online berbasis HTML, CSS, JavaScript, dan Supabase.
+## Setup wajib sebelum digunakan
+1. Buat project di https://supabase.com/dashboard.
+2. Buka SQL Editor dan jalankan seluruh isi `supabase-schema.sql`.
+3. Di Authentication > Providers, pastikan Email aktif. Matikan public sign-ups.
+4. Buat akun pengurus di Authentication > Users dengan email internal `osissmakanega@osis.local`. Masukkan password awal secara privat di dashboard Supabase; jangan simpan password di GitHub.
+5. Salin Project URL dan anon/public key dari Project Settings > API.
+6. Edit `app.js`: ganti `ISI_SUPABASE_PROJECT_URL` dan `ISI_SUPABASE_ANON_PUBLIC_KEY`. Jangan pernah memasukkan service_role key ke file website.
+7. Di repository Settings > Pages, pilih Deploy from a branch, branch main dan folder /(root), lalu Save.
 
-## Yang sudah tersedia
-- Form pengiriman kritik/saran, nama opsional (anonim).
-- Mading cork-board dengan catatan seperti kertas ditempel.
-- Filter Kritik dan Saran.
-- Realtime untuk pesan baru.
-- Status `pending` dan `responded`: pesan yang sudah ditanggapi tidak tampil lagi di mading publik.
-- Halaman admin sebagai rancangan antarmuka moderasi.
+Website: https://zxynnnvk.github.io/osis.smakanega/
 
-## Setup database
-1. Buat project di https://supabase.com.
-2. Buka SQL Editor, jalankan isi `supabase.sql`.
-3. Di Project Settings > API, salin Project URL dan anon/publishable key.
-4. Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `app.js`.
-5. Isi URL dan key yang sama di `admin.js`.
-6. Aktifkan Realtime untuk tabel `aspirations` di Database > Publications.
+Username login: `OSISSMAKANEGA` (login dipetakan ke email internal huruf kecil di atas). Setelah login, pengurus dapat mengganti password dari panel website.
 
-## Jalankan
-Karena menggunakan JavaScript module, jalankan lewat web server lokal atau hosting statis (misalnya Netlify, Vercel, atau GitHub Pages). Upload seluruh file dalam folder ini.
-
-## Catatan keamanan penting
-`admin.html` dan `admin.js` adalah tampilan awal, belum aman untuk dipakai publik sebagai panel pengurus. Jangan deploy halaman admin dengan hak update terbuka ke anon. Untuk penggunaan nyata, tambahkan Supabase Auth untuk akun pengurus dan kebijakan RLS khusus pengurus sebelum fitur "Tandai sudah ditanggapi" diaktifkan. Jangan pernah memasukkan `service_role` key ke file browser.
-
-## Cara kerja mading
-- Aspirasi baru disimpan dengan status `pending`, lalu muncul di papan publik.
-- Pengurus menanggapi aspirasi melalui panel admin.
-- Setelah status berubah menjadi `responded`, aspirasi otomatis hilang dari papan publik.
-- Data yang sudah ditanggapi tetap tersimpan di database sebagai arsip; tidak dihapus permanen.
-
-## Mengaktifkan panel pengurus dengan aman
-1. Jalankan SQL terbaru dari `supabase.sql`.
-2. Buat akun email/password pengurus melalui Supabase Dashboard > Authentication > Users.
-3. Salin UUID akun tersebut, lalu jalankan SQL `insert into public.admin_users (user_id) values ('UUID-AKUN-PENGURUS');` dengan UUID asli.
-4. Isi URL dan anon/publishable key di `admin.js`.
-5. Buka `admin.html`, login, lalu tekan **Tandai sudah ditanggapi**. Status berubah menjadi `responded`; pesan tersimpan sebagai arsip dan hilang dari mading publik.
+## Keamanan
+- Jangan unggah password atau service_role key ke GitHub.
+- Buat akun pengurus secara manual; jangan aktifkan pendaftaran umum.
+- Kebijakan Row Level Security ada di `supabase-schema.sql`.
+- Nama dan kelas terlihat di papan publik sesuai rancangan. Hindari mengirim data pribadi sensitif.
