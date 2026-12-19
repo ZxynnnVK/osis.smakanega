@@ -1,21 +1,43 @@
 # Papan Aspirasi OSIS — SMKN 1 PUGAAN
-Website GitHub Pages dengan database Supabase.
 
-## Setup wajib sebelum digunakan
-1. Buat project di https://supabase.com/dashboard.
-2. Buka SQL Editor dan jalankan seluruh isi `supabase-schema.sql`.
-3. Di Authentication > Providers, pastikan Email aktif. Matikan public sign-ups.
-4. Buat akun pengurus di Authentication > Users dengan email internal `osissmakanega@osis.local`. Masukkan password awal secara privat di dashboard Supabase; jangan simpan password di GitHub.
-5. Salin Project URL dan anon/public key dari Project Settings > API.
-6. Edit `app.js`: ganti `ISI_SUPABASE_PROJECT_URL` dan `ISI_SUPABASE_ANON_PUBLIC_KEY`. Jangan pernah memasukkan service_role key ke file website.
-7. Di repository Settings > Pages, pilih Deploy from a branch, branch main dan folder /(root), lalu Save.
+Website papan kritik dan saran untuk OSISSMAKANEGA. Frontend di GitHub Pages, database di Supabase.
 
-Website: https://zxynnnvk.github.io/osis.smakanega/
+## Yang sudah disiapkan
+- Project Supabase aktif di region Singapore.
+- Tabel `public.aspirations` sudah dibuat dan diverifikasi.
+- RLS aktif: siswa dapat mengirim dan melihat aspirasi yang masih menunggu; hanya akun dengan role admin yang dapat membaca arsip dan memberi tanggapan.
+- `app.js` sudah terhubung ke Supabase menggunakan publishable key (aman untuk frontend publik).
+- Workflow GitHub Actions untuk menerbitkan website sudah tersedia.
 
-Username login: `OSISSMAKANEGA` (login dipetakan ke email internal huruf kecil di atas). Setelah login, pengurus dapat mengganti password dari panel website.
+## Langkah terakhir yang perlu dilakukan pemilik akun
+
+### 1. Buat akun pengurus
+1. Buka Supabase Dashboard untuk project `osis-smakanega`.
+2. Masuk ke **Authentication → Users → Add user**.
+3. Buat user dengan email internal `osissmakanega@osis.local`, masukkan password yang baru dan tandai email sebagai confirmed jika diminta.
+4. Jangan aktifkan public sign-ups.
+
+### 2. Beri role admin
+Setelah akun dibuat, buka **SQL Editor** lalu jalankan:
+
+```sql
+update auth.users
+set raw_app_meta_data =
+  coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'osissmakanega@osis.local';
+```
+
+Keluar lalu login kembali agar token memuat role terbaru. Username di halaman login adalah `OSISSMAKANEGA`; password dibuat sendiri di dashboard Supabase dan dapat diubah dari panel pengurus.
+
+### 3. Aktifkan GitHub Pages
+1. Buka repository **Settings → Pages**.
+2. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
+3. Simpan. Workflow akan menerbitkan website secara otomatis setelah Pages diaktifkan.
+
+Website yang dituju: https://zxynnnvk.github.io/osis.smakanega/
 
 ## Keamanan
-- Jangan unggah password atau service_role key ke GitHub.
-- Buat akun pengurus secara manual; jangan aktifkan pendaftaran umum.
+- Jangan memasukkan password, secret key, atau service_role key ke repository.
+- Jangan aktifkan pendaftaran umum.
 - Kebijakan Row Level Security ada di `supabase-schema.sql`.
-- Nama dan kelas terlihat di papan publik sesuai rancangan. Hindari mengirim data pribadi sensitif.
+- Nama dan kelas tampil di papan publik sesuai rancangan; jangan mengirim informasi pribadi yang sensitif.
